@@ -100,7 +100,8 @@
     
 ;; Bělohlávek - Machine learning and data mining 2 (Matrix decompositions) - slide 70/139
 ;; Constructs matrix H from COL-VEC based on the corollary cited above.
-;; Then places H into a RES-MAT-DIM x RES-MAT-DIM identity matrix with offset equal to COL-IDX.
+;; Then places H into a RES-MAT-DIM x RES-MAT-DIM identity matrix
+;; with an offset equal to COL-IDX.
 (define (nullifying-matrix res-mat-dim col-idx col-vec)
   (let ([col-vec-norm-*-e_1
          (matrix-scale (vector-e_i (vector-dim col-vec) 1 )
