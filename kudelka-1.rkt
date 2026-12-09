@@ -84,8 +84,7 @@
                          (/ 2 (matrix-dot vec vec)))))
 
 ;; Places MAT into an identity matrix of given dimension RES-MAT-DIM
-;; with an OFFSET from left and top.
-;; Assumes that A is a square matrix.
+;; with an OFFSET from the left and the top.
 (define (place-into-identity-matrix res-mat-dim offset mat)
   ;; Representing matrices as functions makes this easy.
   (let* ([identity-mat (lambda (row-idx col-idx)
@@ -101,8 +100,7 @@
     
 ;; Bělohlávek - Machine learning and data mining 2 (Matrix decompositions) - slide 70/139
 ;; Constructs matrix H from COL-VEC based on the corollary cited above.
-;; Then places H into RES-MAT-DIM x RES-MAT-DIM identity matrix with offset equal to COL-IDX.
-;; Assumes that A is a square matrix.
+;; Then places H into a RES-MAT-DIM x RES-MAT-DIM identity matrix with offset equal to COL-IDX.
 (define (nullifying-matrix res-mat-dim col-idx col-vec)
   (let ([col-vec-norm-*-e_1
          (matrix-scale (vector-e_i (vector-dim col-vec) 1 )
@@ -121,7 +119,6 @@
              (list col-idx)))
 
 ;; Transforms AUGMENTED-MAT to row echelon form using Householder matrices.
-;; Assumes that A is a square matrix.
 (define (householder-eliminate augmented-mat)
   (let* ([augmented-mat-num-rows (matrix-num-rows augmented-mat)]
          [col-indices (range 0 (- augmented-mat-num-rows 1))]
@@ -138,14 +135,15 @@
      (foldl elimination-step augmented-mat col-indices))))
 
 ;; Computes the solution vector from a matrix MAT-IN-REF in row echelon form
-;; using the back substition.
+;; using back substitution.
 (define (compute-solution mat-in-ref)
-  ;; Substition is a list of pairs (var . val).
-  ;; Where var is the index of the variable's column.
+  ;; Substitution is a list of pairs (var . val),
+  ;; where var is the index of the variable's column.
   (letrec ([empty-sub '()]
            [sub-add (lambda (sub var val)
                       (cons (cons var val) sub))]
-           ;; Given VAR is always in the SUB, the first condition should never be satisfied.
+           ;; Since VAR is always in SUB,
+           ;; the first condition should never be satisfied.
            [sub-var (lambda (sub var)
                       (cond [(null? sub) (error "Logic error: Var not in sub.")]
                             [(equal? var (car (car sub))) (cdr (car sub))]
@@ -173,14 +171,14 @@
                                                         solved-vars-coeffs
                                                         (+ row-idx 1))))
                                       var-coeff))))]
-           [compute-substition (lambda ()
+           [compute-substitution (lambda ()
                                  (foldr solve-row
                                         empty-sub
                                         (range 0 (- (matrix-num-rows mat-in-ref) 1))))])
     
-    (vector (map cdr (compute-substition)))))
+    (vector (map cdr (compute-substitution)))))
   
-;; Assumes that A is a square matrix.
+;; Assumes that MAT-A is a square matrix.
 ;; Solves the system only if it has exactly one solution, otherwise the result is #<void>.
 (define (householder-solve mat-A vec-b)
   (when (exactly-one-solution-p mat-A vec-b)
